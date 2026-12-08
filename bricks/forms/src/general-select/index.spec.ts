@@ -50,6 +50,14 @@ describe("forms.general-select", () => {
       })
     );
 
+    element._handleSelect("custom");
+    expect(dispatchEvent).lastCalledWith(
+      expect.objectContaining({
+        type: "general.select.select",
+        detail: "custom",
+      })
+    );
+
     element._handleFocus();
     expect(dispatchEvent).lastCalledWith(
       expect.objectContaining({ type: "general.select.focus", detail: null })

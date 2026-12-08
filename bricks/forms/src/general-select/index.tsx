@@ -56,7 +56,6 @@ export interface GeneralSelectElementProps {
   suffixBrickStyle?: React.CSSProperties;
 }
 
-
 /**
  * @id forms.general-select
  * @name forms.general-select
@@ -71,10 +70,14 @@ export interface GeneralSelectElementProps {
  * 1.72.0:新增属性 `groupBy`
  * 1.77.0:新增属性 `tokenSeparators`
  * 1.200.0:新增属性 `emptyProps`
+ * 1.311.0:新增事件 `general.select.select`
  * @memo
  */
 
-export class GeneralSelectElement extends FormItemElement  implements GeneralSelectElementProps {
+export class GeneralSelectElement
+  extends FormItemElement
+  implements GeneralSelectElementProps
+{
   /* =========================== Group: basic =========================== */
 
   /**
@@ -576,6 +579,12 @@ export class GeneralSelectElement extends FormItemElement  implements GeneralSel
     Record<string, any>
   >;
   /**
+   * @detail `any`
+   * @description 选项被点击时触发（包括点击已选中的选项），`event.detail` 为被点击选项的值
+   * @description.en Triggered when an option is clicked (including the already-selected one); `event.detail` is the value of the clicked option
+   */
+  @event({ type: "general.select.select" }) selectEvent: EventEmitter<any>;
+  /**
    * @detail `GeneralComplexOption`
    * @description value对应的选项数据变化时触发
    * @description.en Triggered when the option data corresponding to value changes
@@ -636,6 +645,10 @@ export class GeneralSelectElement extends FormItemElement  implements GeneralSel
     Promise.resolve().then(() => {
       this.changeEventV2.emit(value);
     });
+  };
+
+  private _handleSelect = (value: any): void => {
+    this.selectEvent.emit(value);
   };
 
   private _handleOptionDataChange = (
@@ -707,6 +720,7 @@ export class GeneralSelectElement extends FormItemElement  implements GeneralSel
             notRender={this.notRender}
             inputBoxStyle={this.inputBoxStyle}
             onChange={this._handleChange}
+            onSelect={this._handleSelect}
             onChangeV2={this._handleChangeV2}
             onOptionDataChange={this._handleOptionDataChange}
             onOptionsChange={this._handleOptionsChange}

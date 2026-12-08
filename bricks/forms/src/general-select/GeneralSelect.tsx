@@ -116,6 +116,7 @@ export interface GeneralSelectProps extends FormItemWrapperProps {
   dropdownMatchSelectWidth?: boolean;
   onChange?: (value: any, options: GeneralComplexOption[]) => void;
   onChangeV2?: (value: any) => void;
+  onSelect?: (value: any, option?: any) => void;
   onOptionDataChange?: (
     data: GeneralComplexOption | GeneralComplexOption[]
   ) => void;
@@ -484,6 +485,7 @@ export function GeneralSelectLegacy(
           mode={props.mode as "multiple" | "tags"}
           placeholder={props.placeholder}
           onChange={handleChange}
+          onSelect={props.onSelect}
           dropdownMatchSelectWidth={props.dropdownMatchSelectWidth}
           allowClear={props.allowClear}
           style={props.inputBoxStyle}
