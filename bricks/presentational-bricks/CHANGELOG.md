@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.339.14](https://github.com/easyops-cn/next-basics/compare/@next-bricks/presentational-bricks@1.339.13...@next-bricks/presentational-bricks@1.339.14) (2026-12-08)
+
+
+### Bug Fixes
+
+* **BrickTable:** refresh useBrick cell brickData caches on every re-render ([6c39782](https://github.com/easyops-cn/next-basics/commit/6c39782ff95a88ff01d0e706a9f06d2406f4c5a2))
+
+
+
+
+
 ## [1.339.13](https://github.com/easyops-cn/next-basics/compare/@next-bricks/presentational-bricks@1.339.12...@next-bricks/presentational-bricks@1.339.13) (2026-12-08)
 
 
