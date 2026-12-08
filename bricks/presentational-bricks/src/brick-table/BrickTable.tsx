@@ -319,10 +319,20 @@ export function BrickTable(props: BrickTableProps): React.ReactElement {
   }, [initData]);
 
   const expandIconColumnIndexOffset = configProps?.rowSelection ? -1 : 0;
+  // Clear brickData caches on every render. Since BRICK-605 the columns prop
+  // keeps a stable identity, so a plain re-render no longer rebuilds the
+  // render closures cached by `useMemo`; without clearing, cached cell
+  // brickData keeps its identity and React.memo(SingleBrickAsComponent)
+  // skips re-rendering, leaving CTX-bound cell content stale until the
+  // columns property is re-set. The closures capture the inner per-row maps,
+  // so the inner maps (not just the outer one) must be emptied.
+  columnTitleBrickDataMapRef.current.clear();
+  useBrickItemBrickDataMapRef.current.forEach((itemBrickDataMap) => {
+    itemBrickDataMap.clear();
+  });
+  useBrickItemBrickDataMapRef.current.clear();
   const customColumns = useMemo(() => {
     if (columns) {
-      columnTitleBrickDataMapRef.current.clear();
-      useBrickItemBrickDataMapRef.current.clear();
       const customColumns = getModifiedColumns(
         initColumnsSorterAndFilters(columns, fields, sort, order, filters),
         hiddenColumns,
