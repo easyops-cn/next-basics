@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.312.0](https://github.com/easyops-cn/next-basics/compare/@next-bricks/forms@1.311.3...@next-bricks/forms@1.312.0) (2026-12-08)
+
+
+### Features
+
+* **bricks/forms:** general-select 新增 general.select.select 事件 ([fd75177](https://github.com/easyops-cn/next-basics/commit/fd7517771de0f5f4e7ac36af85a7fd531b872f45))
+
+
+
+
+
 ## [1.311.3](https://github.com/easyops-cn/next-basics/compare/@next-bricks/forms@1.311.2...@next-bricks/forms@1.311.3) (2026-11-27)
 
 
