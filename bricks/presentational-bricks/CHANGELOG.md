@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.339.13](https://github.com/easyops-cn/next-basics/compare/@next-bricks/presentational-bricks@1.339.12...@next-bricks/presentational-bricks@1.339.13) (2026-12-08)
+
+
+### Bug Fixes
+
+* **presentational-bricks:** remove markdown paragraph bottom padding ([5e8a101](https://github.com/easyops-cn/next-basics/commit/5e8a10119ef11dc38f7dbb885bf33d5c98351bf4))
+
+
+
+
+
 ## [1.339.12](https://github.com/easyops-cn/next-basics/compare/@next-bricks/presentational-bricks@1.339.11...@next-bricks/presentational-bricks@1.339.12) (2026-11-27)
 
 
