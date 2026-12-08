@@ -63,6 +63,24 @@ describe("GeneralSelect", () => {
     expect(handleChange).toBeCalledWith("one", options);
   });
 
+  it("should trigger select when clicking the selected option", () => {
+    const handleSelect = jest.fn();
+    const wrapper = shallow(
+      <GeneralSelectLegacy
+        name="time"
+        options={[{ label: "自定义", value: "custom" }]}
+        label="hello"
+        placeholder="who"
+        value="custom"
+        onSelect={handleSelect}
+      />
+    );
+
+    // antd 不触发 onChange，但 onSelect 在重复点击已选中项时仍会触发
+    wrapper.find(Select).invoke("onSelect")("custom", null);
+    expect(handleSelect).toBeCalledWith("custom", null);
+  });
+
   it("should render suffix brick & caption", () => {
     const wrapper = shallow(
       <GeneralSelectLegacy
