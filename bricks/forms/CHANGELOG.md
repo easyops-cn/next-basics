@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.312.1](https://github.com/easyops-cn/next-basics/compare/@next-bricks/forms@1.312.0...@next-bricks/forms@1.312.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* 动态表单项组件支持导入导出多sheet文件 ([284de86](https://github.com/easyops-cn/next-basics/commit/284de862f43cd3a52440df1c70e1c709fbcaadc6))
+
+
+
+
+
 # [1.312.0](https://github.com/easyops-cn/next-basics/compare/@next-bricks/forms@1.311.3...@next-bricks/forms@1.312.0) (2026-12-08)
 
 
