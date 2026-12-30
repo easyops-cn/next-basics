@@ -96,7 +96,7 @@ export function ColumnComponent(
   const { label, name } = column;
   const { name: fieldName, ...restField } = field;
 
-  const rowValue = formValue?.[rowIndex];
+  const rowValue = formValue?.[rowIndex] ?? {};
   const [isReadOnly, setIsReadOnly] = useState(true);
   const labelNode = useMemo(
     () =>
@@ -416,8 +416,7 @@ export function ColumnComponent(
     }
 
     case "autoComplete": {
-      const { placeholder, allowClear, isAppendMode } =
-        column.props || {};
+      const { placeholder, allowClear, isAppendMode } = column.props || {};
 
       let currentAutoCompleteOptions = options;
       if (

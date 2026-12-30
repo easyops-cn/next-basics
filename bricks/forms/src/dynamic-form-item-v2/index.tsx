@@ -12,7 +12,7 @@ import {
   upperDynamicFormItemV2Ref,
 } from "./DynamicFormItemV2";
 import { FormItemElement, GeneralComplexOption } from "@next-libs/forms";
-import { Column, SelectProps } from "../interfaces";
+import { Column, SelectProps, SheetConfig } from "../interfaces";
 import lodash from "lodash";
 
 export interface DynamicFormItemV2ElementProps {
@@ -336,13 +336,21 @@ export class DynamicFormItemV2Element
   exportExamples?: Record<string, string>[];
 
   /**
-   * @description 导入数据过滤项
-   * @description.en Filter item for import data
+   * @description 导入数据过滤项，支持逗号分隔的字段名字符串（如 "name,type"）或字段名数组
+   * @description.en Filter items for imported data, supports a comma-separated string of field names (e.g. "name,type") or an array of field names
    * @group ui
    * @default false
    */
   @property({ attribute: false })
-  importFilter?: string;
+  importFilter?: string | string[];
+
+  /**
+   * @description 多 sheet 导入导出配置。可通过 sheets 显式声明每个 sheet 的名称与列（每个 sheet 从每一行按配置的列提取数据填入，未配置的字段不填入，同一行数据可拆分到多个 sheet），或通过 groupBy 按某个列的值把行数据拆分到不同 sheet（一行只进入一个 sheet，并按其配置的列填入数据）；groupBy 时可配合 sheets 的 value 指定每个 sheet 对应的分组值（支持单个值或值数组，数组可将多个不同的值归入同一个 sheet）及其名称、列；不配置时保持原来的单 sheet 逻辑
+   * @description.en Multi-sheet configuration for import and export. Use sheets to explicitly declare the name and columns of each sheet (each sheet extracts data from every row according to its configured columns, fields not configured are not filled, and a row's data can be split across multiple sheets), or use groupBy to split rows into different sheets by the value of a column (each row belongs to only one sheet and is filled according to its configured columns); in groupBy mode, use value in sheets to specify the group value (a single value or an array of values, where an array combines multiple different values into the same sheet), name and columns of each sheet; when not configured, the original single-sheet logic is kept
+   * @group ui
+   */
+  @property({ attribute: false })
+  sheetConfig?: SheetConfig;
 
   /**
    * @description 表单项的列数，设置后，表单项会以 grid 布局显示
@@ -418,6 +426,7 @@ export class DynamicFormItemV2Element
             gridColumns={this.gridColumns}
             exportExamples={this.exportExamples}
             importFilter={this.importFilter}
+            sheetConfig={this.sheetConfig}
           />
         </BrickWrapper>,
         this

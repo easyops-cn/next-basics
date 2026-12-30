@@ -159,10 +159,90 @@ describe("DynamicFormItemV2", () => {
       "动态表单项_forms:EXPORT_DATA"
     );
 
+    // 配置 sheetConfig 后应透传给导入导出方法
+    wrapper.setProps({ sheetConfig: { groupBy: "input" } });
+    wrapper.find(".importExportButtons a").at(0).simulate("click");
+    expect(exportToExcelMock).toHaveBeenLastCalledWith(
+      columns,
+      "动态表单项_forms:TEMPLATE",
+      [
+        { input: "a", select: "a" },
+        { input: "b", select: "b" },
+      ],
+      { groupBy: "input" }
+    );
+    wrapper.find(".importExportButtons a").at(2).simulate("click");
+    expect(handleExportDataMock).toHaveBeenLastCalledWith(
+      columns,
+      [],
+      "动态表单项_forms:EXPORT_DATA",
+      { groupBy: "input" }
+    );
+    wrapper
+      .find('input[type="file"]')
+      .simulate("change", { target: { files: [file] } });
+    expect(importFromExcelMock).toHaveBeenLastCalledWith(
+      file,
+      columns,
+      undefined,
+      { groupBy: "input" }
+    );
+
     wrapper.setProps({
       showImportExport: false,
     });
     expect(wrapper.find(".importExportButtons")).toHaveLength(0);
+  });
+
+  it("should not crash when rendering imported rows before value prop is synced", async () => {
+    const hidden = jest.fn(
+      (row: Record<string, any>) => row.rs_charset === "1"
+    );
+    const dynamicColumns = [
+      { name: "rs_charset", label: "编码类型", type: "input", props: {} },
+      {
+        name: "rs_area",
+        label: "区域",
+        type: "input",
+        props: { hidden },
+      },
+    ] as Column[];
+    const wrapper = mount(
+      <DynamicFormItemV2
+        columns={dynamicColumns}
+        onChange={jest.fn()}
+        onAdd={jest.fn()}
+        onRemove={jest.fn()}
+        showImportExport={true}
+        value={[]}
+      />
+    );
+
+    const importFromExcelMock = jest
+      .spyOn(excelUtilsModule, "importFromExcel")
+      .mockResolvedValue([
+        { rs_charset: "1", rs_area: "南明区" },
+        { rs_charset: "0", rs_area: "云岩区" },
+      ]);
+    const file = new File(["test content"], "test.xlsx", {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    wrapper
+      .find('input[type="file"]')
+      .simulate("change", { target: { files: [file] } });
+    await (global as any).flushPromises();
+    wrapper.update();
+
+    expect(wrapper.find("Row.row")).toHaveLength(2);
+    expect(hidden).toHaveBeenCalledWith(
+      { rs_charset: "1", rs_area: "南明区" },
+      0
+    );
+    expect(hidden).toHaveBeenCalledWith(
+      { rs_charset: "0", rs_area: "云岩区" },
+      1
+    );
+    importFromExcelMock.mockRestore();
   });
 
   it("should work with grid layout", () => {

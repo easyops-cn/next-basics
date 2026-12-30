@@ -17,7 +17,7 @@ import { FormItemWrapper, FormItemWrapperProps } from "@next-libs/forms";
 import { Button, Col, Divider, Form, FormInstance, Row, message } from "antd";
 import { useTranslation } from "react-i18next";
 import { NS_FORMS, K } from "../i18n/constants";
-import { Column } from "../interfaces";
+import { Column, SheetConfig } from "../interfaces";
 import { ColumnComponent } from "./ColumnComponent";
 import style from "./DynamicFormItemV2.module.css";
 import { getRealValue } from "./util";
@@ -50,7 +50,8 @@ interface LegacyDynamicFormItemV2Props extends FormItemWrapperProps {
   onImport?: (value: Record<string, any>[]) => void;
   showImportExport?: boolean;
   exportExamples?: Record<string, string>[];
-  importFilter?: string;
+  importFilter?: string | string[];
+  sheetConfig?: SheetConfig;
   gridColumns?: number;
 }
 
@@ -92,6 +93,7 @@ export const LegacyDynamicFormItemV2 = forwardRef(
       gridColumns,
       exportExamples,
       importFilter,
+      sheetConfig,
     } = props;
     const { t } = useTranslation(NS_FORMS);
     const [form] = Form.useForm();
@@ -216,21 +218,40 @@ export const LegacyDynamicFormItemV2 = forwardRef(
       [columns]
     );
 
-    const handleExportTemplate = () => {
-      exportToExcel(
-        columns,
-        `${label || ""}_${t(`${NS_FORMS}:${K.TEMPLATE}`)}`,
-        exportExamples
-      );
+    const handleExportTemplate = async (): Promise<void> => {
+      const fileName = `${label || ""}_${t(`${NS_FORMS}:${K.TEMPLATE}`)}`;
+      try {
+        if (sheetConfig) {
+          await exportToExcel(columns, fileName, exportExamples, sheetConfig);
+        } else {
+          await exportToExcel(columns, fileName, exportExamples);
+        }
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("Export template failed: ", error);
+        message.error(
+          `${t(`${NS_FORMS}:${K.EXPORT_FAILED}`)}, ${error.message}`
+        );
+      }
     };
 
     // 新增导出数据处理函数
-    const handleExportData = () => {
-      exportFormData(
-        columns,
-        value || [],
-        `${label || ""}_${t(`${NS_FORMS}:${K.EXPORT_DATA}`)}`
-      );
+    const handleExportData = async (): Promise<void> => {
+      const fileName = `${label || ""}_${t(`${NS_FORMS}:${K.EXPORT_DATA}`)}`;
+      try {
+        const currentValue = form.getFieldValue(FORM_LIST_NAME) ?? value ?? [];
+        if (sheetConfig) {
+          await exportFormData(columns, currentValue, fileName, sheetConfig);
+        } else {
+          await exportFormData(columns, currentValue, fileName);
+        }
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("Export data failed: ", error);
+        message.error(
+          `${t(`${NS_FORMS}:${K.EXPORT_FAILED}`)}, ${error.message}`
+        );
+      }
     };
 
     const handleImport = async (file: File) => {
@@ -248,7 +269,9 @@ export const LegacyDynamicFormItemV2 = forwardRef(
           );
         }
 
-        const importedData = await importFromExcel(file, columns, importFilter);
+        const importedData = sheetConfig
+          ? await importFromExcel(file, columns, importFilter, sheetConfig)
+          : await importFromExcel(file, columns, importFilter);
 
         if (!importedData) {
           throw new Error(t(`${NS_FORMS}:${K.IMPORT_DATA_EMPTY}`));
@@ -271,6 +294,11 @@ export const LegacyDynamicFormItemV2 = forwardRef(
     };
 
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // 导入数据或增删行后，表单内部值会先于受控 value 更新，
+    // 渲染时优先取表单内部当前值，避免 hidden/disabled 等行级回调拿到 undefined 的行数据
+    const getCurrentFormValue = (): Record<string, any>[] =>
+      form.getFieldValue(FORM_LIST_NAME) ?? value;
 
     return (
       <div className={style.dynamicForm} style={{ ...dynamicFormStyle }}>
@@ -312,7 +340,8 @@ export const LegacyDynamicFormItemV2 = forwardRef(
               <>
                 {fields.map(({ key, name, ...restField }) => {
                   const showLabel = hasLabel && name === 0;
-                  const rowValue = value?.[name];
+                  const formValue = getCurrentFormValue();
+                  const rowValue = formValue?.[name] ?? {};
                   const hideRemoveBtn = getRealValue(hideRemoveButton, [
                     rowValue,
                     name,
@@ -352,7 +381,7 @@ export const LegacyDynamicFormItemV2 = forwardRef(
                                 showLabelInAllRows={showLabelInAllRows}
                                 rowIndex={name}
                                 column={column}
-                                formValue={value}
+                                formValue={formValue}
                                 field={{ key, name, ...restField }}
                                 handleInputBlur={handleInputBlur}
                               />
@@ -398,7 +427,9 @@ export const LegacyDynamicFormItemV2 = forwardRef(
                 <Button
                   className={classNames(style.addRowBtn, [
                     {
-                      [style.displayNone]: getRealValue(hideAddButton, [value]),
+                      [style.displayNone]: getRealValue(hideAddButton, [
+                        getCurrentFormValue(),
+                      ]),
                     },
                   ])}
                   style={{
@@ -407,7 +438,9 @@ export const LegacyDynamicFormItemV2 = forwardRef(
                         ? "100%"
                         : "calc(100% - 34px)",
                   }}
-                  disabled={getRealValue(disabledAddButton, [value])}
+                  disabled={getRealValue(disabledAddButton, [
+                    getCurrentFormValue(),
+                  ])}
                   type="dashed"
                   onClick={() => {
                     const index = fields.length;
@@ -462,6 +495,7 @@ export function DynamicFormItemV2(
     gridColumns,
     exportExamples,
     importFilter,
+    sheetConfig,
   } = props;
   const DynamicFormItemV2Ref = useRef<LegacyDynamicFormItemV2Ref>();
 
@@ -524,6 +558,7 @@ export function DynamicFormItemV2(
         gridColumns={gridColumns}
         exportExamples={exportExamples}
         importFilter={importFilter}
+        sheetConfig={sheetConfig}
       />
     </FormItemWrapper>
   );
