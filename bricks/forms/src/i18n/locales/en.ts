@@ -175,6 +175,7 @@ const locale: Locale = {
   [K.FILE_NAME_VALIDATE_MESSAGE_LOG]:
     "Failed to validate the upload file name format",
   [K.EXPORT_DATA]: "Export Data",
+  [K.EXPORT_FAILED]: "Export failed",
   [K.DELETE_CONFIRMATION]: "Delete Confirmation",
   [K.DELETE_CONFIRM_MESSAGE]: "Are you sure you want to delete this data?",
   [K.NEW_STRUCTURE]: "Create Structure",
